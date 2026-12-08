@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Télépilote A1/A3 SIT</title>
+<meta name="claude:search" content="Module de formation en autonomie pour agents de collectivité qui débutent le pilotage de drone en catégorie ouverte A1/A3. Cours en huit chapitres avec un schéma interactif des distances, cas pratiques du territoire, quiz noté, cartes de révision et fiche réflexe imprimable. Ressemble à un carnet de vol ou une checklist de cockpit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday : apprentissage sérieux mais direct, pour des collègues
+   IDEA le carnet de vol / la checklist cockpit, avec le profil vertical d'une carte aéro
+   PICTURE profil en coupe : télépilote, drone, plafond 120 m, distances aux tiers selon A1/A2/A3
+   COLOUR bleu marine du littoral en aplat, blanc, jaune balisage aviation, rouge interdit
+   TYPE Barlow Condensed (signalétique aéro) + Barlow
+   LAYOUT bandeau bleu pleine largeur avec titre et schéma, onglets, puis contenu en une colonne lisible */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#08161f);--ink:light-dark(#0b2233,#e6eff5);--mute:light-dark(#4a6272,#9db3c2);--sea:light-dark(#0b4f74,#0d3a55);--sea2:light-dark(#e8f3f9,#0f2534);--sun:#ffcc29;--red:light-dark(#c62828,#ff6b6b);--ok:light-dark(#1b7a3d,#5fd08a);--line:light-dark(#cfe0ea,#1f3b50)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--sea);color:#fff}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.top h1{font-size:clamp(34px,5vw,52px)}
+.top p{margin:0;max-width:62ch;color:#d9ebf5}
+.sub{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sub button{min-height:44px;padding:0 18px;border-radius:22px;border:2px solid #ffffff66;background:transparent;color:#fff;font-weight:600}
+.sub button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#0b2233}
+.sub span{color:#d9ebf5;font-size:15px}
+.fig{position:relative;min-height:300px;background:#0a4466;border-radius:10px;overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{font-size:15px;color:#fff;background:#ffffff14;border-left:4px solid var(--sun);padding:10px 14px;border-radius:0 8px 8px 0}
+</style>
+<header class="top band">
+  <div class="wrap">
+    <h1>Télépilote débutant : l'essentiel pour voler en A1/A3</h1>
+    <p>Pour les agents qui vont piloter un drone pour leur collectivité. À lire avant l'examen en ligne AlphaTango, et à garder sous la main avant chaque vol.</p>
+    <div class="sub" role="group" aria-label="Sous-catégorie affichée">
+      <span>Où peut voler le drone ?</span>
+      <button data-sc="A1" aria-pressed="true">A1 · près des gens</button>
+      <button data-sc="A2" aria-pressed="false">A2 · à distance</button>
+      <button data-sc="A3" aria-pressed="false">A3 · loin de tout</button>
+    </div>
+    <div class="fig" id="fig" aria-label="Profil de vol selon la sous-catégorie"><svg id="svg"></svg></div>
+    <div class="cap" id="cap"></div>
+  </div>
+</header>
+
+<style>
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .in{display:flex;gap:4px;overflow-x:auto;max-width:1100px;margin:0 auto;padding:0 max(5vw,16px)}
+nav.tabs a{flex:none;display:flex;align-items:center;min-height:52px;padding:0 14px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--sun)}
+main section{display:none}
+main section.on{display:block}
+.lead{font-size:18px;max-width:68ch;color:var(--mute);margin:8px 0 24px}
+h2{font-size:clamp(30px,4vw,40px)}
+</style>
+<nav class="tabs" aria-label="Parties du module"><div class="in">
+  <a href="#cours">1. Cours</a><a href="#cas">2. Cas pratiques</a><a href="#quiz">3. Quiz</a><a href="#cartes">4. Révision</a><a href="#fiche">5. Fiche réflexe</a>
+</div></nav>
+
+<main>
+<style>
+.ch{scroll-margin-top:64px;border-top:1px solid var(--line);padding:22px 0;display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 18px}
+.ch .n{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-size:44px;font-weight:700;color:var(--sea);line-height:1}
+:root[data-theme=dark] .ch .n{color:#7cc4e8}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ch .n{color:#7cc4e8}}
+.ch h3{font-size:28px;margin-bottom:8px}
+.ch ul{margin:0;padding-left:1.1em;max-width:72ch}
+.ch li{margin:5px 0}
+.key{background:var(--sea2);border-left:4px solid var(--sun);padding:10px 14px;margin:12px 0 0;border-radius:0 8px 8px 0;max-width:72ch}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin-top:10px;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+.no{color:var(--red);font-weight:600}
+.mode{display:inline-flex;border:2px solid var(--sea);border-radius:24px;overflow:hidden;margin-bottom:14px}
+.mode button{min-height:44px;padding:0 20px;border:0;background:transparent;color:var(--ink);font-weight:600}
+.mode button[aria-pressed=true]{background:var(--sea);color:#fff}
+.toc{display:flex;gap:8px;padding-bottom:10px;margin-bottom:6px}
+.toc a{flex:none;padding:6px 12px;border-radius:16px;background:var(--sea2);color:var(--ink);text-decoration:none;font-size:15px}
+.ch h4{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-size:21px;margin:20px 0 6px}
+.ch .d p{margin:0 0 10px;max-width:72ch}
+.ch .d ul,.ch .d ol{margin:0 0 10px}
+.box{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:12px 0;max-width:72ch}
+.box b:first-child{display:block;margin-bottom:4px}
+.box.ex{border-left:4px solid var(--sea)}
+.box.trap{border-left:4px solid var(--red)}
+.box.exam{border-left:4px solid var(--ok)}
+.hide{display:none!important}
+@media(max-width:600px){.ch{grid-template-columns:minmax(0,1fr)}.ch .n{font-size:32px}table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+<section id="cours" class="band"><div class="wrap">
+  <h2>Le cours en 8 chapitres</h2>
+  <p class="lead">Chaque chapitre répond à une question qu'on se pose avant de voler. Le mode détaillé se lit en 1 h à 1 h 30, la synthèse en 10 minutes pour réviser. Règles en vigueur en décembre 2026.</p>
+  <div class="mode" role="group" aria-label="Niveau de détail">
+    <button data-m="det" aria-pressed="true">Détaillé</button><button data-m="syn" aria-pressed="false">Synthèse</button>
+  </div>
+  <nav class="toc scroll" id="toc" aria-label="Chapitres"></nav>
+  <div id="chapters"></div>
+</div></section>
+
+<style>
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.case{border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.case h3{font-size:24px}
+.case .q{font-weight:600}
+.case button{align-self:flex-start;min-height:44px;padding:0 16px;border-radius:8px;border:2px solid var(--sea);background:transparent;color:var(--ink);font-weight:600}
+.case .a{display:none;background:var(--sea2);padding:12px 14px;border-radius:8px}
+.case.open .a{display:block}
+</style>
+<section id="cas" class="band"><div class="wrap">
+  <h2>Cas pratiques du territoire</h2>
+  <p class="lead">Situations typiques de Marennes-Oléron. Réfléchis avant d'ouvrir la réponse.</p>
+  <div class="cases" id="cases"></div>
+</div></section>
+
+<style>
+.qz{max-width:760px}
+.bar{height:8px;background:var(--sea2);border-radius:4px;overflow:hidden;margin:6px 0 20px}
+.bar i{display:block;height:100%;background:var(--sun);width:0;transition:width .3s}
+.qt{font-size:24px;font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-weight:600;line-height:1.15;margin:0 0 14px}
+.opt{display:block;width:100%;text-align:left;min-height:48px;padding:10px 14px;margin:8px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--sea)}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opt.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+.exp{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--sea2)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.btn{min-height:44px;padding:0 20px;border-radius:8px;border:0;background:var(--sea);color:#fff;font-weight:600}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.score{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-size:clamp(56px,10vw,88px);font-weight:700;line-height:1}
+.meta{color:var(--mute);font-size:15px}
+</style>
+<section id="quiz" class="band"><div class="wrap qz">
+  <h2>Quiz : es-tu prêt ?</h2>
+  <p class="lead">20 questions. L'examen officiel en compte 40 et demande 75 % de bonnes réponses : vise au moins 15/20 ici.</p>
+  <div id="qbox"></div>
+</div></section>
+
+<style>
+.fc{max-width:700px}
+.card{min-height:260px;border-radius:14px;border:2px solid var(--sea);padding:28px;display:flex;flex-direction:column;justify-content:center;gap:14px;background:var(--bg);width:100%;text-align:left;color:var(--ink)}
+.card.back{background:var(--sea);color:#fff;border-color:var(--sea)}
+.card .k{font-size:14px;color:var(--mute)}
+.card.back .k{color:#d9ebf5}
+.card .t{font-size:clamp(22px,3vw,28px);font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-weight:600;line-height:1.15}
+</style>
+<section id="cartes" class="band"><div class="wrap fc">
+  <h2>Cartes de révision</h2>
+  <p class="lead">Les mêmes notions, en mode flash. Touche la carte pour voir la réponse.</p>
+  <div id="fbox"></div>
+</div></section>
+
+<style>
+.sheet{max-width:900px;border:2px solid var(--ink);border-radius:10px;padding:clamp(16px,3vw,28px)}
+.sheet h3{font-size:30px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:16px}
+.cols h4{margin:0 0 6px;font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-size:22px;border-bottom:3px solid var(--sun);padding-bottom:4px}
+.cols label{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:15px;line-height:1.35}
+.cols input{width:18px;height:18px;margin-top:1px;flex:none;accent-color:var(--sea)}
+.stop{margin-top:16px;padding:12px 14px;border:2px solid var(--red);border-radius:8px}
+.stop b{color:var(--red)}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media print{.top,nav.tabs,.noprint,main section:not(#fiche){display:none!important}#fiche{display:block!important;padding:0}.sheet{border:0}body{font-size:12px}.cols label{font-size:12px;padding:2px 0}}
+</style>
+<section id="fiche" class="band"><div class="wrap">
+  <h2 class="noprint">Fiche réflexe</h2>
+  <p class="lead noprint">À garder sur le téléphone ou à imprimer (menu du navigateur, « Imprimer » : seule la fiche sort). Les cases se cochent à l'écran.</p>
+  <div class="sheet">
+    <h3>Avant, pendant, après chaque vol</h3>
+    <div class="cols" id="cols"></div>
+    <div class="stop"><b>Je ne décolle pas si :</b> je n'ai pas vérifié Géoportail · le vol est en agglomération sans déclaration au préfet acceptée dans les délais · il fait nuit · il y a un rassemblement de personnes · je ne peux pas garder le drone en vue · j'ai un doute. Un doute = on ne vole pas et on demande au référent drone du SIT.</div>
+    <div class="row noprint"><button class="btn alt" id="reset">Décocher tout</button></div>
+  </div>
+</div></section>
+
+<style>
+.src{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+.src a{color:inherit}
+</style>
+<footer class="band src"><div class="wrap">
+  Sources : <a href="https://www.ecologie.gouv.fr/politiques-publiques/exploitation-drones-categorie-ouverte">DGAC, catégorie ouverte</a> ·
+  <a href="https://www.ecologie.gouv.fr/politiques-publiques/formation-categorie-ouverte-uas">DGAC, formation A1/A3</a> ·
+  <a href="https://www.ecologie.gouv.fr/sites/default/files/documents/Fiche_Reflexe_categorie_Ouverte.pdf">Fiche réflexe DGAC</a> ·
+  <a href="https://www.easa.europa.eu/en/node/119320">EASA, open category</a> ·
+  arrêté du 23/12/2025 modifiant l'arrêté « espace » du 3/12/2020.
+  Module du SIT Marennes-Oléron, version décembre 2026. Ce module ne remplace pas la formation officielle sur AlphaTango.
+</div></footer>
+</main>
+
+<script>
+{
+/* ---------- Données : chapitres du cours ---------- */
+const CH=[
+ {t:"Pourquoi c'est sérieux : tu voles pour la collectivité",l:[
+  "Un vol pour le travail est une <b>activité professionnelle</b>. L'<b>exploitant</b> est la collectivité (la CdC), pas toi. Toi, tu es le <b>télépilote</b> : responsable de la sécurité du vol.",
+  "Trois catégories existent. <b>Ouverte</b> : faible risque, sans autorisation si on respecte toutes les règles. <b>Spécifique</b> : risque modéré, déclaration ou autorisation DGAC. <b>Certifiée</b> : hors de portée.",
+  "Ce module couvre la catégorie ouverte, sous-catégories A1 et A3. A2 viendra plus tard (examen complémentaire).",
+  "Ce qui sort de la catégorie ouverte (drone de plus de 25 kg, vol hors vue, largage…) : on ne le fait pas en interne, on sous-traite."],
+  k:"Règle d'or : si une seule condition de la catégorie ouverte n'est pas remplie, le vol n'est plus « ouvert ». Il devient illégal tel quel."},
+ {t:"Les papiers : qui doit avoir quoi",l:[
+  "<b>Exploitant enregistré sur AlphaTango</b> si le drone pèse plus de 250 g ou porte une caméra (hors jouet). Le numéro d'exploitant (FRA-…) est collé sur le drone.",
+  "<b>Attestation A1/A3</b> du télépilote : formation et examen en ligne sur AlphaTango, gratuits. 40 questions, 75 % de bonnes réponses. Valable 5 ans, reconnue dans toute l'UE.",
+  "Âge minimum en France : 14 ans (sans objet pour nous, mais c'est une question d'examen).",
+  "Drone de plus de 800 g : <b>signalement électronique</b> enregistré sur AlphaTango. À ne pas confondre avec le <b>Remote ID</b> européen intégré aux drones C1 à C3.",
+  "En vol, tu dois pouvoir présenter ton attestation et les justificatifs en cas de contrôle (téléphone ou papier).",
+  "Assurance responsabilité civile : vérifie que le contrat de ta collectivité couvre bien l'usage de drones par ses agents."],
+  k:"Pas d'attestation = pas de vol. Télécharge-la dès l'examen réussi et garde-la sur ton téléphone."},
+ {t:"Le drone : la classe décide de tout",l:[
+  "Depuis le 1er janvier 2024, un drone neuf doit porter une <b>étiquette de classe</b> (C0 à C4) pour voler en catégorie ouverte.",
+  "Un drone sans classe acheté avant 2024 (« legacy ») : A1 s'il pèse moins de 250 g, sinon A3 seulement (moins de 25 kg).",
+  "Lis le manuel du fabricant : vent maximal, températures, comportement en perte de liaison."],
+  tab:[["Classe","Masse max","Sous-catégorie possible"],["C0","moins de 250 g","A1 (et A3)"],["C1","moins de 900 g","A1 (et A3)"],["C2","moins de 4 kg","A2 (et A3)"],["C3 / C4","moins de 25 kg","A3 seulement"]],
+  k:"Pour savoir où tu peux voler, regarde d'abord l'étiquette de classe sous le drone."},
+ {t:"Les distances : A1, A2, A3",l:[
+  "<b>Jamais</b> au-dessus d'un <b>rassemblement</b> de personnes, quelle que soit la sous-catégorie.",
+  "<b>A1</b> (C0, C1, legacy de moins de 250 g) : vol possible près des gens. En C0, survol ponctuel toléré. En C1, pas de survol volontaire de tiers.",
+  "<b>A2</b> (C2 + brevet A2) : rester à 30 m des tiers, 5 m en mode basse vitesse. Pas de survol.",
+  "<b>A3</b> (C2, C3, C4, legacy) : aucun tiers dans la zone, et à plus de 150 m des zones résidentielles, commerciales, industrielles et de loisirs.",
+  "Un « tiers », c'est toute personne qui ne participe pas au vol et n'a pas été informée."],
+  k:"Utilise le schéma en haut de page : il montre ce que chaque sous-catégorie permet."},
+ {t:"Où voler : la carte d'abord",l:[
+  "Avant <b>chaque</b> vol : <b>Géoportail</b>, couche « Restrictions UAS catégorie Ouverte et aéromodélisme ». Elle donne la hauteur maximale ou l'interdiction, point par point.",
+  "Hauteur maximale : <b>120 m</b> au-dessus du sol. Elle peut être bien plus basse près des aérodromes : chez nous, Saint-Pierre-d'Oléron (LFDP), Marennes (LFJI), Rochefort-Saint-Agnant (LFDN).",
+  "La carte ne montre pas tout : ni les hélistations privées, ni les interdictions temporaires (nidification, événements). Vérifie aussi les zones temporaires du SIA (ou via Flyby).",
+  "<b>ZICAD</b> : zones où la prise de vue aérienne est interdite.",
+  "Réserves naturelles et sites sensibles pour les oiseaux : renseigne-toi auprès du gestionnaire avant (ex. LPO pour la réserve de Moëze-Oléron).",
+  "<b>Agglomération</b> : depuis le 1er janvier 2026, un vol <b>professionnel</b> au-dessus de l'espace public est possible en catégorie ouverte, mais il faut une <b>déclaration au préfet</b> (cerfa 15476*04) au moins <b>10 jours ouvrables</b> avant. Le loisir y reste interdit."],
+  k:"Pas de carte vérifiée, pas de décollage. Une zone « aéromodélisme » signalée n'est pas une interdiction, mais on prévient le club ou l'aérodrome."},
+ {t:"Quand voler : jour, vue, météo",l:[
+  "<b>Nuit</b> : interdit par défaut. Une dérogation du préfet est possible, demandée au moins 30 jours avant. On ne s'y lance pas seul.",
+  "Le drone reste <b>toujours en vue directe</b>, à l'œil nu, assez près pour juger des obstacles. Les lunettes FPV ou l'écran ne remplacent pas la vue.",
+  "Vent, pluie, brouillard, froid : respecte les limites du constructeur. Sur la côte, le vent en altitude est souvent plus fort qu'au sol.",
+  "Batteries chargées, et garde de la marge : prévois le retour à 30 % environ.",
+  "Aucun largage d'objet, aucune matière dangereuse transportée."],
+  k:"Si tu dois plisser les yeux pour voir le drone, il est trop loin."},
+ {t:"Les gens : sécurité et vie privée",l:[
+  "Informe les personnes présentes qu'un drone avec caméra vole (balisage, panneau, mot au gardien, info préalable aux riverains si besoin).",
+  "Une image où l'on reconnaît une personne ou une plaque ne se diffuse pas sans accord : floute avant toute publication.",
+  "Survol d'un terrain privé : prévenir le propriétaire. Les photos de jardins, piscines, intérieurs ne sont pas notre objet.",
+  "Les photos drone de la collectivité sont des données : range-les sur le serveur, pas sur ton téléphone personnel."],
+  k:"Filmer n'est pas diffuser : tu peux capter pour la mission, mais tu publies seulement ce qui est flouté ou autorisé."},
+ {t:"Si ça tourne mal",l:[
+  "Avant de décoller, règle la <b>hauteur de retour automatique (RTH)</b> au-dessus des obstacles du site.",
+  "Perte de liaison : ne panique pas, le drone revient seul si le RTH est réglé. Surveille et dégage la zone d'atterrissage.",
+  "Une personne s'approche sous le drone : déplace le drone ou pose-le. Ta priorité est la sécurité des gens, pas l'appareil.",
+  "Incident ou accident (même sans blessé) : préviens ton responsable et le SIT. Les événements se signalent à la DGAC via le formulaire CRESUS.",
+  "Blessé ou dégâts importants : secours (112), puis déclaration."],
+  k:"Le drone est remplaçable. Personne ne te reprochera d'avoir posé le drone trop tôt."}
+];
+
+/* ---------- Cas pratiques locaux ---------- */
+const CASES=[
+ ["Plage en juillet","Le service littoral veut des photos de l'érosion d'une plage d'Oléron, un après-midi de juillet, avec un drone C1. Possible ?","Pas dans ces conditions. Une plage en été, c'est du public partout et souvent un rassemblement. Volez tôt le matin, hors fréquentation, en vérifiant Géoportail. En C1, pas de survol volontaire des personnes."],
+ ["Marais et oiseaux","Inventaire d'une zone humide en bordure de la réserve de Moëze-Oléron, au printemps. Que vérifier ?","Géoportail (la carte n'affiche pas les interdictions de nidification), puis l'avis du gestionnaire (LPO). Le vol est en général possible à marée basse, avec l'accord. Évitez les reposoirs et la période de nidification."],
+ ["Toiture près de l'aérodrome","Inspection d'une toiture à Saint-Pierre-d'Oléron, en ville, près de l'aérodrome. Géoportail indique 50 m maximum. Quelles démarches ?","Deux contraintes. 1) Agglomération : vol pro possible en catégorie ouverte, avec déclaration au préfet (cerfa 15476*04) au moins 10 jours ouvrables avant. 2) Hauteur limitée à 50 m. On appelle aussi l'aérodrome avant le vol."],
+ ["Le marché du dimanche","Un élu demande une photo aérienne du marché très fréquenté pour la communication. Tu as un C0 de 249 g.","Non. Un marché fréquenté est un rassemblement de personnes : survol interdit, même en C0. Proposez une photo depuis le côté, hors survol, ou une vue du site sans le public."],
+ ["Feu d'artifice","On te demande de filmer le feu d'artifice du 14 juillet.","Non : vol de nuit (dérogation préfet 30 jours avant, hors de notre cadre) au-dessus d'un rassemblement. C'est un refus net. Orientez vers un prestataire habilité si la demande est maintenue."],
+ ["Le drone perso du collègue","Un collègue propose son drone personnel de 600 g sans étiquette de classe, acheté en 2022, pour une mission rapide.","Ce drone « legacy » de plus de 250 g ne vole qu'en A3 : loin des gens et à 150 m des habitations. Il n'est pas non plus enregistré au nom de la collectivité. On utilise le drone du service."]
+];
+
+/* ---------- Questions du quiz (aussi utilisées en cartes) ---------- */
+const Q=[
+ ["Tu voles pour ta collectivité. Qui est l'exploitant ?",["Toi, le télépilote","La collectivité","Le fabricant du drone","La préfecture"],1,"La collectivité est l'exploitant. Le télépilote est responsable de la conduite du vol."],
+ ["Hauteur maximale en catégorie ouverte, hors restriction locale ?",["50 m","100 m","120 m","150 m"],2,"120 m au-dessus du sol. Elle peut être plus basse près d'un aérodrome : vérifie Géoportail."],
+ ["Quand faut-il enregistrer l'exploitant sur AlphaTango ?",["Au-delà de 2 kg seulement","Drone de plus de 250 g ou équipé d'une caméra","Jamais pour une collectivité","Seulement pour voler en A2"],1,"Plus de 250 g, ou un capteur qui peut capter des données personnelles (caméra), hors jouet."],
+ ["Examen en ligne A1/A3 : nombre de questions et seuil ?",["20 questions, 50 %","40 questions, 75 %","40 questions, 90 %","60 questions, 75 %"],1,"40 questions, 75 % de bonnes réponses. Gratuit, sur AlphaTango."],
+ ["Durée de validité de l'attestation A1/A3 ?",["1 an","3 ans","5 ans","À vie"],2,"5 ans."],
+ ["Peut-on survoler un rassemblement de personnes en catégorie ouverte ?",["Oui en C0","Oui en A1","Oui avec un observateur","Jamais"],3,"Jamais, quelle que soit la sous-catégorie ou la classe du drone."],
+ ["Ton drone porte l'étiquette C1. Dans quelles sous-catégories peut-il voler ?",["A1 et A3","A2 seulement","A3 seulement","A1, A2 et A3"],0,"C0 et C1 : A1 (et A3). C2 : A2 (et A3). C3 et C4 : A3."],
+ ["En A3, à quelle distance minimale des zones résidentielles, commerciales, industrielles ou de loisirs ?",["30 m","50 m","100 m","150 m"],3,"150 m, et aucun tiers dans la zone de vol."],
+ ["Drone sans étiquette de classe, acheté en 2022, de 600 g. Où peut-il voler ?",["A1","A2","A3 seulement","Nulle part"],2,"Un drone « legacy » de plus de 250 g est limité à A3 (moins de 25 kg)."],
+ ["Vol professionnel au-dessus de l'espace public en agglomération, en catégorie ouverte ?",["Toujours interdit","Possible, avec déclaration au préfet 10 jours ouvrables avant","Possible sans formalité","Possible, avec déclaration 48 h avant"],1,"Depuis le 1er janvier 2026 (arrêté du 23/12/2025), avec le cerfa 15476*04 au moins 10 jours ouvrables avant."],
+ ["Vol de nuit en catégorie ouverte ?",["Autorisé avec un feu vert","Interdit sauf dérogation du préfet","Autorisé sous 50 m","Autorisé en A1"],1,"Interdit par défaut. Dérogation du préfet demandée au moins 30 jours avant."],
+ ["Quel outil consulter avant chaque vol pour les zones et hauteurs ?",["Google Maps","Géoportail, couche des restrictions UAS","Le site de la commune","Aucun, le drone bloque seul"],1,"Géoportail, couche « Restrictions UAS catégorie Ouverte et aéromodélisme ». Le géorepérage du drone ne suffit pas."],
+ ["Que n'affiche PAS la carte Géoportail des restrictions ?",["Les aérodromes","Les zones interdites militaires","Les interdictions temporaires liées à la nidification","Les agglomérations"],2,"Ni les interdictions temporaires de nidification, ni les hélistations privées. D'où l'appel au gestionnaire."],
+ ["Vue directe : que signifie-t-elle ?",["Voir le drone sur l'écran de la radiocommande","Voir le drone à l'œil nu, assez près pour éviter les obstacles","Avoir un collègue au téléphone","Voir le drone avec des jumelles"],1,"À l'œil nu. L'écran et les lunettes FPV ne comptent pas."],
+ ["À partir de quelle masse faut-il un signalement électronique (France) ?",["250 g","500 g","800 g","2 kg"],2,"Au-delà de 800 g. À ne pas confondre avec le Remote ID des drones C1 à C3."],
+ ["Tu as filmé une rue où l'on reconnaît des passants. Avant de publier ?",["Rien, c'est l'espace public","Flouter visages et plaques, ou obtenir l'accord","Demander à la préfecture","Publier en basse résolution"],1,"Une image identifiante ne se diffuse pas sans accord : on floute."],
+ ["Pendant le vol, un promeneur s'approche sous ton drone C1. Que fais-tu ?",["Je continue, il est informé","Je décale ou je pose le drone","Je monte à 120 m","Je coupe les moteurs"],1,"En C1, pas de survol volontaire de tiers : on déplace ou on pose. Couper les moteurs fait tomber le drone."],
+ ["Un incident sans blessé est survenu. Où le signaler à la DGAC ?",["Nulle part s'il n'y a pas de blessé","Formulaire CRESUS","Mairie","Assurance seulement"],1,"Via CRESUS, en plus de prévenir ton responsable et le SIT."],
+ ["Que régler avant de décoller pour la perte de liaison ?",["La luminosité de l'écran","La hauteur de retour automatique (RTH) au-dessus des obstacles","Le mode sport","Le format vidéo"],1,"Un RTH trop bas, c'est un drone qui rentre dans un arbre ou un toit."],
+ ["Que veut dire « tiers » ?",["Une personne à plus de 30 m","Une personne qui ne participe pas au vol et n'est pas informée","Un autre télépilote","Un policier"],1,"Les personnes impliquées (informées, qui participent) ne sont pas des tiers."]
+];
+
+/* ---------- Fiche réflexe ---------- */
+const CK=[
+ ["Avant (au bureau)",["Mission pour la collectivité, objet clair","Classe du drone → sous-catégorie possible","Géoportail : zone et hauteur max","Agglomération ? Cerfa au préfet 10 jours ouvrables avant","Réserve, aérodrome, club : prévenus","Météo et vent du jour","Batteries, cartes mémoire, hélices"]],
+ ["Sur place",["Attestation A1/A3 sur moi","N° d'exploitant visible sur le drone","Pas de rassemblement, tiers à bonne distance","Personnes présentes informées","Zone de décollage dégagée","RTH réglé au-dessus des obstacles","Contrôle visuel du drone et des hélices"]],
+ ["Pendant et après",["Drone toujours en vue à l'œil nu","Hauteur sous le maximum de la carte","Retour à environ 30 % de batterie","Incident ? Poser, prévenir, CRESUS","Photos rangées sur le serveur","Floutage avant toute publication","Remarques notées pour le prochain vol"]]
+];
+
+/* ---------- Contenu détaillé : un tableau HTML par chapitre (même ordre que CH) ----------
+   Encadrés : .ex = exemple, .trap = piège fréquent, .exam = ce qui tombe à l'examen */
+const DET=[
+`<h4>D'où viennent les règles</h4>
+<p>Deux étages de textes. Le <b>règlement européen 2019/947</b> fixe le cadre commun à toute l'UE : catégories, classes de drones, formation des télépilotes. La France ajoute ses règles sur l'espace aérien, surtout l'<b>arrêté « espace » du 3 décembre 2020</b>, modifié par l'arrêté du 23 décembre 2025 (en vigueur depuis le 1er janvier 2026). C'est lui qui fixe la hauteur, la nuit, l'agglomération.</p>
+<h4>Exploitant et télépilote : deux rôles différents</h4>
+<p>L'<b>exploitant</b> est la personne morale qui fait voler des drones. Pour nous, c'est la collectivité (la CdC, le syndicat…). Il s'enregistre, fournit des drones en bon état, choisit et forme ses télépilotes, s'assure et fixe les procédures.</p>
+<p>Le <b>télépilote</b>, c'est toi. Tu es responsable de la conduite du vol : vérifier la zone et la météo, contrôler le drone, garder le drone en vue, renoncer si les conditions ne sont pas réunies. Tu dois être en état de voler : ni alcool, ni médicament qui gêne la vigilance, ni fatigue.</p>
+<div class="box ex"><b>Exemple</b>Le service technique te demande une vue de toiture. Le service est le demandeur, la CdC l'exploitant, toi le télépilote. Si tu juges le vol dangereux le jour J, c'est toi qui décides de ne pas décoller.</div>
+<h4>Les trois catégories</h4>
+<p>Le classement se fait selon le <b>risque</b>, pas selon le loisir ou le métier.</p>
+<ul><li><b>Ouverte</b> : faible risque. Drone de moins de 25 kg, en vue, à 120 m maximum, loin des rassemblements, sans largage. Pas d'autorisation par vol, mais toutes les conditions doivent être réunies.</li>
+<li><b>Spécifique</b> : risque modéré (hors vue, plus près des gens, drone lourd…). Scénarios standard européens (STS) ou autorisation de la DGAC, avec des formations plus poussées. Les anciens scénarios français S1 à S3 n'existent plus depuis le 1er janvier 2026.</li>
+<li><b>Certifiée</b> : risque élevé (transport de personnes, etc.). Hors de notre champ.</li></ul>
+<div class="box trap"><b>Piège</b>« C'est juste un petit vol rapide » ne change pas la catégorie. Un vol de 2 minutes la nuit, hors vue ou au-dessus d'une foule est hors catégorie ouverte, donc interdit en interne.</div>
+<p>Ce qui ne rentre pas dans la catégorie ouverte, on le confie à un prestataire qui a les autorisations.</p>`,
+
+`<h4>1. L'exploitant est enregistré</h4>
+<p>Obligatoire avant tout vol si le drone pèse <b>plus de 250 g</b> ou porte un capteur qui peut capter des données personnelles (caméra, micro), sauf jouet. Ça se fait sur <b>AlphaTango</b>, le portail de la DGAC. L'enregistrement donne un <b>numéro d'exploitant</b> (FRA…) à coller de façon visible sur chaque drone, et à saisir dans les drones équipés du Remote ID.</p>
+<p>Pour nous, c'est la collectivité qui est enregistrée, une fois. Demande au SIT le numéro de la tienne : ne crée pas de compte exploitant à ton nom.</p>
+<h4>2. Le télépilote a son attestation A1/A3</h4>
+<ol><li>Créer son compte télépilote sur AlphaTango (rubrique « Mes titres de télépilote »).</li>
+<li>Suivre la formation en ligne de la DGAC (modules à son rythme).</li>
+<li>Passer l'examen en ligne : <b>40 questions</b>, <b>75 %</b> de bonnes réponses, soit 30 sur 40. Gratuit. En cas d'échec, on le repasse.</li>
+<li>Télécharger l'attestation : valable <b>5 ans</b>, reconnue dans toute l'UE.</li></ol>
+<div class="box exam"><b>À l'examen</b>Les thèmes : sécurité aérienne, restrictions d'espace aérien, réglementation, limites humaines (fatigue, stress, alcool), procédures d'exploitation, connaissance générale du drone, vie privée et protection des données, assurance, sûreté.</div>
+<p>Âge minimum en France : 14 ans (16 ans dans le texte européen, chaque État peut descendre). Question fréquente à l'examen.</p>
+<h4>3. Le drone est signalé et identifiable</h4>
+<ul><li><b>Signalement électronique</b> (règle française) : obligatoire au-delà de <b>800 g</b>. Le dispositif émet l'identité du drone en vol. Son numéro est saisi dans AlphaTango.</li>
+<li><b>Remote ID</b> (règle européenne) : intégré aux drones C1, C2, C3. Il diffuse le numéro d'exploitant, la position du drone et celle du télépilote. Il faut y saisir le numéro d'exploitant.</li></ul>
+<div class="box trap"><b>Piège</b>Confondre les deux. Le signalement électronique dépend de la masse (800 g), le Remote ID de la classe. Un drone C1 de 600 g a le Remote ID mais n'est pas concerné par le seuil de 800 g.</div>
+<h4>4. Assurance et documents sur soi</h4>
+<p>La responsabilité civile de l'exploitant doit couvrir l'usage des drones. Vérifie que le contrat de ta collectivité les mentionne. En vol, garde sur ton téléphone l'attestation A1/A3, le numéro d'exploitant, et la déclaration en préfecture si le vol en demandait une : un contrôle de gendarmerie peut te les demander.</p>`,
+
+`<h4>L'étiquette de classe</h4>
+<p>Depuis le 1er janvier 2024, un drone neuf vendu pour la catégorie ouverte porte une <b>étiquette de classe</b> (C0 à C4) sur le drone et sur sa boîte. C'est le constructeur qui la déclare. La classe dit dans quelle sous-catégorie le drone peut voler.</p>
+<div class="scroll"><table><thead><tr><th>Classe</th><th>Masse</th><th>Équipements imposés</th><th>Vole en</th></tr></thead><tbody>
+<tr><td>C0</td><td>moins de 250 g</td><td>vitesse limitée, hauteur réglable</td><td>A1, A3</td></tr>
+<tr><td>C1</td><td>moins de 900 g</td><td>Remote ID, géovigilance</td><td>A1, A3</td></tr>
+<tr><td>C2</td><td>moins de 4 kg</td><td>Remote ID, géovigilance, mode basse vitesse</td><td>A2, A3</td></tr>
+<tr><td>C3</td><td>moins de 25 kg</td><td>Remote ID, géovigilance</td><td>A3</td></tr>
+<tr><td>C4</td><td>moins de 25 kg</td><td>sans automatisme (type aéromodèle)</td><td>A3</td></tr>
+</tbody></table></div>
+<p>La <b>géovigilance</b> avertit le télépilote quand il approche d'une zone réglementée. Elle aide, mais ne remplace pas la vérification de la carte : elle peut être incomplète ou pas à jour.</p>
+<h4>Les drones sans classe</h4>
+<p>Un drone acheté <b>avant 2024</b> sans étiquette (« legacy ») peut encore voler : en A1 s'il pèse moins de 250 g, sinon en <b>A3 seulement</b> (moins de 25 kg). Un drone sans étiquette acheté après 2024 n'a pas sa place dans la catégorie ouverte, sauf construction privée.</p>
+<div class="box ex"><b>Exemple</b>Les drones du territoire : un Mini 5 Pro (C0) au service communication, un Air 3 (C1) au service littoral, un Matrice 4E (C2) au SIT. Le Mini et l'Air volent en A1 ; le Matrice 4E vole en A3, ou en A2 avec un pilote qui a le brevet A2.</div>
+<h4>Connaître sa machine</h4>
+<p>Lis le manuel avant le premier vol : vent maximal supporté, plage de température des batteries, comportement en perte de liaison, hauteur de retour automatique par défaut. Fais tes premiers vols d'entraînement dans un champ dégagé, sans personne autour.</p>
+<div class="box trap"><b>Piège</b>Ajouter un accessoire (projecteur, parachute, protection d'hélices lourde) peut faire changer la masse au décollage et sortir le drone de sa classe. Vérifie avec le constructeur.</div>`,
+
+`<h4>Deux notions à bien comprendre</h4>
+<p>Une <b>personne non impliquée</b> (un « tiers ») est quelqu'un qui ne participe pas au vol et n'est pas au courant des consignes de sécurité. Un collègue qui t'aide et qui a été briefé est impliqué ; un promeneur ne l'est pas.</p>
+<p>Un <b>rassemblement</b>, c'est un groupe si dense que les personnes ne pourraient pas s'écarter si le drone tombait : marché, concert, manifestation, plage bondée, sortie d'école. Le survol d'un rassemblement est <b>interdit dans toute la catégorie ouverte</b>.</p>
+<h4>A1 : voler près des personnes</h4>
+<ul><li><b>C0</b> ou drone de moins de 250 g : le survol ponctuel d'une personne isolée est toléré. Évite-le quand même.</li>
+<li><b>C1</b> : tu ne survoles pas volontairement les tiers. Si quelqu'un passe sous le drone sans que tu l'aies prévu, tu réduis ce survol au plus court (tu décales le drone).</li></ul>
+<h4>A2 : voler à distance des personnes</h4>
+<p>Drone <b>C2</b> et pilote titulaire du brevet A2. Tu restes à <b>30 m</b> horizontalement de tout tiers, ou <b>5 m</b> avec le mode basse vitesse activé. Jamais de survol. Ce sera l'objet de la formation suivante.</p>
+<h4>A3 : voler loin de tout</h4>
+<ul><li>Aucun tiers dans la zone de vol : tu dois pouvoir raisonnablement penser que personne ne sera mis en danger.</li>
+<li>Au moins <b>150 m</b> horizontalement des zones <b>résidentielles, commerciales, industrielles et de loisirs</b> (habitations, zones d'activité, campings, terrains de sport…).</li></ul>
+<div class="box ex"><b>Exemple</b>Relevé d'une parcelle agricole au milieu des marais avec le Matrice 4E : A3 possible, si les premières maisons et le camping sont à plus de 150 m et que personne ne traverse la parcelle.</div>
+<div class="box trap"><b>Piège</b>Les distances se mesurent à l'horizontale, au sol. Voler à 100 m de haut ne t'autorise pas à passer au-dessus d'un lotissement en A3.</div>
+`,
+
+`<h4>Étape 1 : la carte Géoportail</h4>
+<ol><li>Ouvre geoportail.gouv.fr/carte.</li>
+<li>Ajoute la couche « Restrictions UAS catégorie Ouverte et aéromodélisme » (thème « Tourisme et loisirs », puis « Loisirs »).</li>
+<li>Zoome sur ton site : chaque couleur indique une hauteur maximale de vol. Une zone rouge est interdite.</li></ol>
+<p>La hauteur se mesure <b>au-dessus du sol</b> survolé, pas au-dessus du point de décollage. Sur une falaise ou une dune, attention à l'écart.</p>
+<h4>Étape 2 : les plafonds et les aérodromes</h4>
+<p>Le maximum général est de <b>120 m</b>. Près des aérodromes, il descend fortement, et peut aller jusqu'à l'interdiction. Chez nous : Saint-Pierre-d'Oléron (LFDP), Marennes (LFJI), Rochefort-Saint-Agnant (LFDN). Si la carte te limite, tu ne dépasses pas cette hauteur sans accord du service de la circulation aérienne ou du gestionnaire de l'aérodrome. Un coup de fil à l'aérodrome avant le vol est toujours une bonne idée.</p>
+<h4>Étape 3 : ce que la carte ne montre pas</h4>
+<ul><li>Les <b>zones temporaires</b> (exercice militaire, événement, feu de forêt) : à vérifier dans les publications du SIA ou dans une application comme Flyby.</li>
+<li>Les <b>hélistations privées</b>.</li>
+<li>Les <b>interdictions temporaires liées à la nidification</b>.</li>
+<li>Les <b>ZICAD</b> : zones où la prise de vue aérienne est interdite (sites sensibles).</li></ul>
+<div class="box ex"><b>Exemple</b>Flyby signale une zone d'aéromodélisme près de l'aérodrome de Saint-Pierre-d'Oléron. Ce n'est pas une interdiction : on prévient le club ou l'aérodrome avant de voler.</div>
+<h4>Les espaces naturels</h4>
+<p>Une réserve naturelle ou un site Natura 2000 n'est pas forcément interdit au drone, mais déranger volontairement des espèces protégées est interdit par le code de l'environnement. Avant de voler, demande l'avis du gestionnaire (LPO pour la réserve de Moëze-Oléron). Évite les reposoirs à oiseaux et la période de nidification. Les goélands attaquent parfois les drones.</p>
+<h4>L'agglomération</h4>
+<p>On est en agglomération entre les panneaux d'entrée et de sortie de la commune ; la carte Géoportail les montre aussi. Depuis le <b>1er janvier 2026</b>, un vol <b>professionnel</b> au-dessus de l'espace public en agglomération est possible en catégorie ouverte, à une condition : une <b>déclaration au préfet</b> (cerfa 15476*04) au moins <b>10 jours ouvrables</b> avant le premier jour de vol.</p>
+<p>Jours ouvrables : du lundi au samedi, sans les dimanches et jours fériés. On ne compte ni le jour d'envoi, ni le premier jour de vol.</p>
+<div class="box ex"><b>Exemple de calcul</b>Déclaration envoyée le lundi 11 janvier 2027. On compte du mardi 12 au vendredi 22 janvier, sans le dimanche 17 : 10 jours ouvrables. Premier vol possible le samedi 23 janvier 2027.</div>
+<div class="box trap"><b>Piège</b>Le délai court en jours ouvrables, pas en jours de semaine : compte deux semaines de calendrier. Le SIT a un outil pour préparer le cerfa : demande-le tôt.</div>
+<p>Pour décoller d'un terrain, il faut l'accord de son propriétaire ou de son gestionnaire.</p>`,
+
+`<h4>Le jour seulement</h4>
+<p>Le vol de nuit est <b>interdit par défaut</b> en catégorie ouverte. Une dérogation du préfet existe, demandée au moins <b>30 jours</b> avant, avec un signalement lumineux sur le drone. Pour nous : on vole de jour, et une demande de nuit passe par le SIT.</p>
+<h4>La vue directe (VLOS)</h4>
+<p>Tu gardes le drone <b>en vue à l'œil nu</b> pendant tout le vol, assez près pour voir son orientation et les obstacles autour. Lunettes de vue ou de soleil : oui. Jumelles, écran de la radiocommande, lunettes FPV : ça ne compte pas. Un observateur placé à côté de toi peut t'aider à surveiller l'espace, mais il te parle directement, sans radio.</p>
+<div class="box trap"><b>Piège</b>Un drone de 250 g se perd de vue à quelques centaines de mètres, encore plus face au soleil ou sur fond de ciel gris. La distance légale n'est pas fixée en mètres : c'est ta capacité à le voir qui compte.</div>
+<h4>La météo</h4>
+<ul><li><b>Vent</b> : regarde la vitesse maximale supportée dans le manuel. Sur la côte, le vent est plus fort en hauteur qu'au sol, et le drone peut peiner à revenir face au vent : commence le vol face au vent pour revenir vent arrière.</li>
+<li><b>Pluie et brouillard</b> : la plupart des drones ne sont pas étanches. Le brouillard fait perdre la vue.</li>
+<li><b>Froid</b> : les batteries perdent vite leur charge. Garde-les au chaud avant le vol.</li></ul>
+<h4>Les batteries</h4>
+<p>Batteries chargées la veille, contrôlées (pas gonflées). Prévois le retour vers 30 % de charge : il faut de la marge pour le vent et un atterrissage raté.</p>
+<h4>Ce qu'on ne fait jamais</h4>
+<p>Pas de largage d'objet, pas de transport de matières dangereuses, pas de vol à plus de 120 m (ou au-dessus du plafond de la carte).</p>
+<div class="box exam"><b>À l'examen</b>Questions fréquentes sur l'état du pilote : fatigue, médicaments, alcool, stress. La réponse attendue est toujours de ne pas voler.</div>`,
+
+`<h4>Informer avant de filmer</h4>
+<p>Si ton drone a une caméra, les personnes présentes doivent au minimum <b>être informées</b> : un panneau, un mot au gardien, une information aux riverains ou aux agents sur place. Le flou n'est pas une excuse pour filmer sans prévenir.</p>
+<h4>Capter n'est pas diffuser</h4>
+<p>Pour la mission, tu peux capter des images où des personnes apparaissent. Mais une image où l'on <b>reconnaît</b> une personne (visage) ou un véhicule (plaque) ne se diffuse pas sans accord : on floute avant toute publication (site web, réseaux, rapport public). Dans une propriété privée, c'est l'accord du propriétaire qui compte.</p>
+<div class="box ex"><b>Exemple</b>Photo du chantier d'une place pour le bulletin municipal : on reconnaît deux passants et une voiture. On floute les visages et la plaque avant d'envoyer au service communication.</div>
+<h4>Respecter les propriétés</h4>
+<p>Jardins, piscines, fenêtres : on ne les vise pas et on ne s'y attarde pas. Si un riverain s'inquiète, on explique la mission et on montre les images si besoin.</p>
+<h4>Les images sont des données de la collectivité</h4>
+<p>Range-les sur le serveur du service, pas sur ton téléphone personnel ni sur un cloud personnel. Supprime de la carte mémoire ce qui ne sert pas.</p>
+<div class="box trap"><b>Piège</b>Publier tout de suite une belle photo sur les réseaux sociaux de la commune, sans vérifier qui on y reconnaît.</div>`,
+
+`<h4>Avant de décoller</h4>
+<ul><li>Règle la <b>hauteur de retour automatique (RTH)</b> plus haut que l'obstacle le plus haut du site (arbres, toits, pylônes).</li>
+<li>Attends que le drone ait enregistré son <b>point de départ</b> (GPS) avant de décoller.</li>
+<li>Repère une zone de secours pour se poser.</li></ul>
+<h4>Les pannes les plus courantes</h4>
+<ul><li><b>Perte de liaison</b> : le drone lance le retour automatique. Reste calme, surveille-le, dégage la zone de décollage.</li>
+<li><b>Perte du GPS</b> (près de structures métalliques, sous un pont) : le drone dérive avec le vent. Pilote-le à la main, doucement, et reviens.</li>
+<li><b>Batterie faible</b> : le drone peut se poser seul où il est. Ne pousse pas jusqu'à l'alerte.</li>
+<li><b>Oiseaux</b> : ils peuvent attaquer. Descends et éloigne-toi.</li></ul>
+<h4>Une personne arrive sous le drone</h4>
+<p>Tu décales le drone ou tu le poses. Tu ne coupes jamais les moteurs en vol : le drone tomberait. La sécurité des gens passe avant celle de l'appareil.</p>
+<h4>Après un incident</h4>
+<ol><li>Mettre en sécurité, appeler les secours (112) en cas de blessé.</li>
+<li>Prévenir ton responsable et le SIT.</li>
+<li>Signaler l'événement à la DGAC avec le formulaire CRESUS, même sans blessé : ça sert à repérer les problèmes récurrents.</li>
+<li>Noter ce qui s'est passé pendant que c'est frais.</li></ol>
+<div class="box trap"><b>Piège</b>Ne rien dire après un « presque accident ». Ce sont justement ces retours qui évitent l'accident suivant.</div>`
+];
+
+/* ---------- Rendu du cours : synthèse (CH) + détaillé (DET) ---------- */
+document.getElementById('toc').innerHTML=CH.map((c,i)=>`<a href="#ch-${i+1}">${i+1}. ${c.t.split(':')[0].trim()}</a>`).join('');
+document.getElementById('chapters').innerHTML=CH.map((c,i)=>`<article class="ch" id="ch-${i+1}"><div class="n">${i+1}</div><div><h3>${c.t}</h3><div class="d">${DET[i]}</div><div class="s"><ul>${c.l.map(x=>`<li>${x}</li>`).join('')}</ul>${c.tab?`<div class="scroll"><table><thead><tr>${c.tab[0].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${c.tab.slice(1).map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}</div><p class="key">${c.k}</p></div></article>`).join('');
+/* Bascule Détaillé / Synthèse, mémorisée dans le navigateur */
+let mode='det';try{mode=localStorage.getItem('cours-mode')||'det'}catch(e){}
+function setMode(m){mode=m;document.querySelectorAll('.ch .d').forEach(x=>x.classList.toggle('hide',m!=='det'));document.querySelectorAll('.ch .s').forEach(x=>x.classList.toggle('hide',m!=='syn'));document.querySelectorAll('.mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));try{localStorage.setItem('cours-mode',m)}catch(e){}}
+document.querySelector('.mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
+setMode(mode);
+/* Liens du sommaire : défilement vers le chapitre sans changer d'onglet */
+document.getElementById('toc').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth',block:'start'})});
+
+/* ---------- Rendu des cas ---------- */
+const cbox=document.getElementById('cases');
+cbox.innerHTML=CASES.map((c,i)=>`<div class="case" id="case-${i}"><h3>${c[0]}</h3><div class="q">${c[1]}</div><button aria-expanded="false">Voir la réponse</button><div class="a">${c[2]}</div></div>`).join('');
+cbox.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.parentElement;const o=c.classList.toggle('open');b.setAttribute('aria-expanded',o);b.textContent=o?'Masquer la réponse':'Voir la réponse'});
+
+/* ---------- Quiz ---------- */
+const qbox=document.getElementById('qbox');
+let qi=0,good=0,answered=false;
+function qRender(){
+ if(qi>=Q.length){const pct=Math.round(good/Q.length*100),ok=pct>=75;
+  qbox.innerHTML=`<div class="score" style="color:var(${ok?'--ok':'--red'})">${good}/${Q.length}</div><p class="qt">${ok?'Bien joué : tu peux tenter l’examen officiel.':'Pas encore : relis les chapitres et retente.'}</p><p class="meta">${pct} % de bonnes réponses, seuil de l'examen : 75 %.</p><div class="row"><button class="btn" id="qre">Recommencer</button><a class="btn alt" style="display:inline-flex;align-items:center;text-decoration:none" href="#cours">Revoir le cours</a></div>`;
+  document.getElementById('qre').onclick=()=>{qi=0;good=0;qRender()};return}
+ const q=Q[qi];answered=false;
+ qbox.innerHTML=`<div class="meta">Question ${qi+1} sur ${Q.length} · ${good} bonne${good>1?'s':''} réponse${good>1?'s':''}</div><div class="bar"><i style="width:${qi/Q.length*100}%"></i></div><p class="qt">${q[0]}</p>${q[1].map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}<div id="qx"></div>`;
+}
+qbox.addEventListener('click',e=>{
+ const b=e.target.closest('.opt');
+ if(b&&!answered){answered=true;const q=Q[qi],j=+b.dataset.j;
+  qbox.querySelectorAll('.opt').forEach((o,k)=>{o.disabled=true;if(k===q[2])o.classList.add('good')});
+  if(j===q[2])good++;else b.classList.add('bad');
+  document.getElementById('qx').innerHTML=`<div class="exp"><b>${j===q[2]?'Exact.':'Non.'}</b> ${q[3]}</div><div class="row"><button class="btn" id="qn">${qi+1<Q.length?'Question suivante':'Voir mon score'}</button></div>`;
+  document.getElementById('qn').focus();return}
+ if(e.target.id==='qn'){qi++;qRender()}
+});
+qRender();
+
+/* ---------- Cartes de révision ---------- */
+const fbox=document.getElementById('fbox');
+let fi=0,flip=false;
+function fRender(){const q=Q[fi];
+ fbox.innerHTML=`<button class="card${flip?' back':''}" id="fcard" aria-live="polite"><span class="k">Carte ${fi+1} / ${Q.length} · ${flip?'réponse':'question'}</span><span class="t">${flip?q[1][q[2]]:q[0]}</span>${flip?`<span>${q[3]}</span>`:''}</button><div class="row"><button class="btn alt" id="fp">Précédente</button><button class="btn" id="fn">Suivante</button><button class="btn alt" id="fs">Mélanger</button></div>`}
+fbox.addEventListener('click',e=>{const id=e.target.closest('button')?.id;
+ if(id==='fcard')flip=!flip;else if(id==='fn'){fi=(fi+1)%Q.length;flip=false}else if(id==='fp'){fi=(fi-1+Q.length)%Q.length;flip=false}else if(id==='fs'){for(let i=Q.length-1;i>0;i--){const r=Math.floor(Math.random()*(i+1));[Q[i],Q[r]]=[Q[r],Q[i]]}fi=0;flip=false}else return;
+ fRender()});
+fRender();
+
+/* ---------- Fiche réflexe (cases mémorisées dans le navigateur) ---------- */
+let saved={};try{saved=JSON.parse(localStorage.getItem('fiche-a1a3')||'{}')}catch(e){}
+document.getElementById('cols').innerHTML=CK.map((c,i)=>`<div><h4>${c[0]}</h4>${c[1].map((x,j)=>`<label><input type="checkbox" id="ck-${i}-${j}" ${saved[`ck-${i}-${j}`]?'checked':''}>${x}</label>`).join('')}</div>`).join('');
+document.getElementById('cols').addEventListener('change',e=>{saved[e.target.id]=e.target.checked;try{localStorage.setItem('fiche-a1a3',JSON.stringify(saved))}catch(x){}});
+document.getElementById('reset').onclick=()=>{saved={};document.querySelectorAll('#cols input').forEach(i=>i.checked=false);try{localStorage.removeItem('fiche-a1a3')}catch(x){}};
+
+/* ---------- Onglets via le hash ---------- */
+const tabs=['cours','cas','quiz','cartes','fiche'];
+function route(){const h=location.hash.slice(1),t=tabs.includes(h)?h:'cours';
+ tabs.forEach(x=>document.getElementById(x).classList.toggle('on',x===t));
+ document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
+addEventListener('hashchange',()=>{route();document.querySelector('nav.tabs').scrollIntoView({block:'start'})});
+route();
+
+/* ---------- Schéma en coupe : profil de vol selon la sous-catégorie ---------- */
+const svg=document.getElementById('svg'),cap=document.getElementById('cap');
+const CAP={A1:"A1 (C0, C1, ou moins de 250 g) : vol possible près des personnes. Survol ponctuel toléré en C0, pas de survol volontaire en C1. Jamais au-dessus d'un rassemblement.",
+ A2:"A2 (C2 + brevet A2) : rester à 30 m des tiers, 5 m en mode basse vitesse. Aucun survol de tiers. Accessible après l'examen complémentaire.",
+ A3:"A3 (C2, C3, C4, drones legacy) : aucun tiers dans la zone, et à plus de 150 m des habitations, commerces, industries et zones de loisirs."};
+let sc='A1';
+function person(x,y,s,c){return `<g fill="${c}"><circle cx="${x}" cy="${y-s*2.3}" r="${s*.55}"/><path d="M${x-s*.6} ${y} L${x-s*.45} ${y-s*1.6} Q${x} ${y-s*1.95} ${x+s*.45} ${y-s*1.6} L${x+s*.6} ${y}Z"/></g>`}
+function house(x,y,w){const h=w*.8;return `<g><rect x="${x}" y="${y-h}" width="${w}" height="${h}" fill="#e9f2f7"/><path d="M${x-4} ${y-h} L${x+w/2} ${y-h-w*.55} L${x+w+4} ${y-h}Z" fill="#c95b4a"/><rect x="${x+w*.38}" y="${y-h*.5}" width="${w*.24}" height="${h*.5}" fill="#6b8ea3"/></g>`}
+function drone(x,y,s){return `<g><rect x="${x-s}" y="${y-s*.18}" width="${s*2}" height="${s*.36}" rx="${s*.18}" fill="#ffcc29"/><rect x="${x-s*.35}" y="${y-s*.32}" width="${s*.7}" height="${s*.5}" rx="${s*.12}" fill="#fff"/><g fill="#ffffffaa"><ellipse cx="${x-s*1.1}" cy="${y-s*.35}" rx="${s*.6}" ry="${s*.1}"/><ellipse cx="${x+s*1.1}" cy="${y-s*.35}" rx="${s*.6}" ry="${s*.1}"/></g><circle cx="${x}" cy="${y+s*.3}" r="${s*.13}" fill="#0b2233"/></g>`}
+function draw(){
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+ const g=H-46,top=34,sm=W<520,s=sm?9:12;
+ const px=W*.1, dx=sc==='A1'?W*.42:sc==='A2'?W*.4:W*.3, dy=top+(g-top)*.42;
+ let o=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a4466"/><stop offset="1" stop-color="#1d6f99"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#sky)"/>`;
+ // plafond 120 m
+ o+=`<line x1="0" x2="${W}" y1="${top}" y2="${top}" stroke="#ffcc29" stroke-width="2" stroke-dasharray="8 6"/><text x="${W-12}" y="${top-8}" text-anchor="end" fill="#ffcc29" font-size="14" font-weight="600">120 m max</text>`;
+ // sol (dune / sable)
+ o+=`<path d="M0 ${g} Q${W*.3} ${g-10} ${W*.55} ${g} T${W} ${g} V${H} H0Z" fill="#e3c88f"/><rect y="${g+8}" width="${W}" height="${H-g}" fill="#d4b679"/>`;
+ // zone interdite + éléments selon la sous-catégorie
+ const red='#ff6b6b';
+ if(sc==='A1'){
+  const cx=W*.78,cw=W*.16;
+  o+=`<rect x="${cx-cw/2}" y="${top}" width="${cw}" height="${g-top}" fill="${red}" opacity=".22"/><line x1="${cx-cw/2}" x2="${cx-cw/2}" y1="${top}" y2="${g}" stroke="${red}" stroke-width="2"/><line x1="${cx+cw/2}" x2="${cx+cw/2}" y1="${top}" y2="${g}" stroke="${red}" stroke-width="2"/>`;
+  for(let i=0;i<7;i++)o+=person(cx-cw/2+cw*(i+.5)/7,g,s*.8,'#0b2233');
+  o+=`<text x="${cx}" y="${top+22}" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">${sm?'Rassemblement':'Rassemblement : jamais'}</text>`;
+  o+=person(W*.5,g,s,'#244b63')+person(W*.56,g,s,'#244b63');
+  o+=`<text x="${W*.53}" y="${g-s*3.4}" text-anchor="middle" fill="#fff" font-size="13">tiers proches : OK</text>`;
+ }else if(sc==='A2'){
+  const tx=W*.72,b=Math.max(W*.12,60);
+  o+=`<rect x="${tx-b}" y="${top}" width="${b*2}" height="${g-top}" fill="${red}" opacity=".2"/>`;
+  o+=person(tx,g,s,'#0b2233');
+  o+=`<line x1="${tx-b}" x2="${tx}" y1="${g-s*4.2}" y2="${g-s*4.2}" stroke="#fff" stroke-width="1.5" marker-end=""/><text x="${tx-b/2}" y="${g-s*4.2-6}" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">30 m</text>`;
+  o+=`<text x="${tx}" y="${top+22}" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">pas de survol</text>`;
+ }else{
+  const hx=W*.7;
+  o+=`<rect x="${W*.5}" y="${top}" width="${W*.5}" height="${g-top}" fill="${red}" opacity=".2"/><line x1="${W*.5}" x2="${W*.5}" y1="${top}" y2="${g}" stroke="${red}" stroke-width="2"/>`;
+  o+=house(hx,g,s*3.2)+house(hx+s*4.4,g,s*2.6);
+  o+=`<line x1="${W*.5}" x2="${hx}" y1="${g-s*5.5}" y2="${g-s*5.5}" stroke="#fff" stroke-width="1.5"/><text x="${(W*.5+hx)/2}" y="${g-s*5.5-6}" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">150 m</text>`;
+  o+=`<text x="${W*.75}" y="${top+22}" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">${sm?'Habitations':'Zone habitée : à distance'}</text>`;
+ }
+ // ligne de vue et télépilote
+ o+=`<line x1="${px+s*.3}" y1="${g-s*2.4}" x2="${dx}" y2="${dy}" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3 5" opacity=".8"/>`;
+ o+=person(px,g,s*1.1,'#ffcc29')+`<text x="${px}" y="${g+30}" text-anchor="middle" fill="#0b2233" font-size="13" font-weight="600">toi</text>`;
+ o+=`<g class="dr">${drone(dx,dy,s*1.6)}</g><text x="${dx}" y="${dy-s*1.6}" text-anchor="middle" fill="#fff" font-size="13">${sm?'en vue':'toujours en vue'}</text>`;
+ svg.innerHTML=o;cap.textContent=CAP[sc];
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+document.querySelector('.sub').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sc=b.dataset.sc;document.querySelectorAll('.sub button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+draw();
+}
+</script>
+</body>
+</html>

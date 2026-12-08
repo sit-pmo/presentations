@@ -28,6 +28,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # Pages HTML autonomes (hors open-slide) : le dossier static/ est copié tel quel
+      # à la racine du site, ex. static/formation-telepilote/ → /presentations/formation-telepilote/
+      - run: cp -r static/. dist/
       # Routage par l'historique : un lien direct vers /presentations/s/<deck> doit
       # retomber sur l'appli, d'où la copie de index.html en 404.html.
       - run: cp dist/index.html dist/404.html

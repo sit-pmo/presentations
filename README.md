@@ -10,6 +10,14 @@ une page = un composant React, rendu en 1920 × 1080.
 | `slides/geo17-ia/` | Rencontres Géo17, 13 novembre 2026 — usages de l'IA au SIT | [ouvrir](https://sit-pmo.github.io/presentations/s/geo17-ia) |
 | `slides/gt-drone/` | GT Drone n°1 CCIO, 13 octobre 2026 — réglementation & pilotage | [ouvrir](https://sit-pmo.github.io/presentations/s/gt-drone) |
 
+## Pages autonomes
+
+Pages HTML d'un seul fichier, hors open-slide, rangées dans `static/` et copiées telles quelles à la publication.
+
+| Page | Contenu | En ligne |
+| --- | --- | --- |
+| `static/formation-telepilote/` | Formation des télépilotes débutants A1/A3 : cours, cas pratiques, quiz, fiche réflexe | [ouvrir](https://sit-pmo.github.io/presentations/formation-telepilote/) |
+
 ## Lancer
 
 ```powershell
