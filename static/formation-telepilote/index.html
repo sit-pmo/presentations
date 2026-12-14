@@ -577,9 +577,10 @@ function draw(){
   o+=`<line x1="${W*.5}" x2="${hx}" y1="${g-s*5.5}" y2="${g-s*5.5}" stroke="#fff" stroke-width="1.5"/><text x="${(W*.5+hx)/2}" y="${g-s*5.5-6}" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">150 m</text>`;
   o+=`<text x="${W*.75}" y="${top+22}" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">${sm?'Habitations':'Zone habitée : à distance'}</text>`;
  }
- // ligne de vue et télépilote
- o+=`<line x1="${px+s*.3}" y1="${g-s*2.4}" x2="${dx}" y2="${dy}" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3 5" opacity=".8"/>`;
- o+=person(px,g,s*1.1,'#ffcc29')+`<text x="${px}" y="${g+30}" text-anchor="middle" fill="#0b2233" font-size="13" font-weight="600">toi</text>`;
+ // télépilote = Lili (même dessin que la mascotte du cours), posée sur le sol, tournée vers le drone
+ const L=s*7,lx=px-L*.45,ly=g-L+2,ex=lx+L*37/64,ey=ly+L*29/64;
+ o+=`<line x1="${ex}" y1="${ey}" x2="${dx}" y2="${dy}" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3 5" opacity=".8"/>`;
+ o+=lili('').replace('<svg ',`<svg x="${lx}" y="${ly}" width="${L}" height="${L}" `)+`<text x="${px}" y="${g+30}" text-anchor="middle" fill="#0b2233" font-size="13" font-weight="600">toi</text>`;
  o+=`<g class="dr">${drone(dx,dy,s*1.6)}</g><text x="${dx}" y="${dy-s*1.6}" text-anchor="middle" fill="#fff" font-size="13">${sm?'en vue':'toujours en vue'}</text>`;
  svg.innerHTML=o;cap.textContent=CAP[sc];
 }
